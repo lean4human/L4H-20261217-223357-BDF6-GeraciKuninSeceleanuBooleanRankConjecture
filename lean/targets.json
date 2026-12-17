@@ -12,20 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "ecfa453ff34ca5b23042c22f606bd8af18abe295b62efe7532389f0b15feab87",
-      "source": {
-        "revision": "ec814023a7d50510d6cbdc056384f164484f028a",
-        "path": "README.md",
-        "sha256": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857",
-        "authors": [
-          "Juliann Geraci",
-          "Alexander B. Kunin",
-          "Alexandra Seceleanu"
-        ],
-        "locator": "arXiv:2603.10837v1, Section 7.3, page 23, Conjecture 7.3",
-        "prior_credit": "Juliann Geraci, Alexander B. Kunin and Alexandra Seceleanu posed Conjecture 7.3. The pinned Trureturing result refutes the original equality with a 3-by-4 matrix. Its fourth column is the only redundant column and is non-simply redundant. The original and reduced matrices both have Boolean rank three. The witness entries are obtained by selecting rows 5, 7, 6 and 2 of V′ in Example 5.3 and transposing."
-      },
       "reading": {
         "en": {
           "statement": "Let $C$ be any finite binary matrix. Suppose that $C$ has $k$ redundant column indices and that $\\ell\\le k$ of them are not simply redundant. Let $\\rho(C)$ be its reduced matrix.\n\nDoes $\\operatorname{brank}(C)=\\operatorname{brank}(\\rho(C))+\\ell$ always hold?",
@@ -37,7 +23,45 @@
           "title": "Geraci、Kunin 与 Seceleanu 的布尔秩猜想",
           "value": "该猜想询问非简单冗余列的数目能否给出约化前后布尔秩的确切差值。所引形式化反例表明，即使有非简单冗余列，布尔秩也可以保持不变。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "The shapes with zero rows or columns and the zero-width Boolean product are included. An empty conjunction gives an all-ones column. A singleton can match an identical column at another index. An original zero column can count if a witness reconstructs it. The reduction starts after all zero columns are removed and permits an empty terminal set.",
+        "correspondence": {
+          "conclusion": "For every eligible reduction, the conjectured rank of C is the rank of the projected matrix plus the number of original non-simply redundant column indices. The cited counterexample has both ranks three and a count of one. https://arxiv.org/pdf/2603.10837v1#page=23 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L198-L272",
+          "correspondence": "The natural dimensions and finite index types represent any finite binary matrix up to relabeling. The asserted equality depends on the original nonsimple count, whose defining set is contained in the original redundant set. The zero-column filter, single-step deletion relation and terminal predicate identify the projections in Remark 2.6 and Lemma 2.7. Permuting survivor columns or deleting repeated rows preserves Boolean rank.",
+          "definitions": "A neuron is a column index. Redundancy uses the entrywise AND of a set of other indexed columns. Simple redundancy has an empty or singleton witness. The reduction drops all zero columns, repeatedly drops one currently redundant column, and projects to the terminal survivors. Boolean rank is the least width of an exact Boolean product. https://arxiv.org/pdf/2603.10837v1#page=6 https://arxiv.org/pdf/2603.10837v1#page=20 https://arxiv.org/pdf/2603.10837v1#page=23",
+          "hypotheses": "C ranges over all finite binary matrices. The chosen column embedding must enumerate a terminal reduction. The counts are evaluated on C before any deletion. Theorem 6.5 has its own intersection-completeness hypothesis on the row code. The numbered Conjecture 7.3 assumes no row closure. https://arxiv.org/pdf/2603.10837v1#page=21 https://arxiv.org/pdf/2603.10837v1#page=23",
+          "reviewer": "site-review-v_Lm5AWlVdlxY--SgDhBsDiohmz3z8pvN3HBf-UQYu0",
+          "scope": "BDF6 revision 1 covers Conjecture 7.3. The following extremal question about the largest ℓ and the other questions in §7 are separate source items. Example 5.3 supplies the entries used to make the counterexample. The Trureturing file supplies the refutation. https://arxiv.org/pdf/2603.10837v1#page=23 https://arxiv.org/pdf/2603.10837v1#page=12 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L198-L272",
+          "source_statement": "Juliann Geraci, Alexander B. Kunin and Alexandra Seceleanu, Adjoints of Morphisms of Neural Codes, arXiv:2603.10837v1, 11 March 2026, §7.3, Conjecture 7.3, p. 23. The numbered statement asks for the displayed equality for a binary matrix with k redundant neurons, of which ℓ are non-simple. https://arxiv.org/pdf/2603.10837v1#page=23"
+        },
+        "dependencies": "The target imports Mathlib for finite types, finite sets, matrices, least witnesses and the closure of a relation. The paper supplies the definitions and conjecture. The prior-solution reference is D5.S3.LinearAlgebra.Matrix.GeraciBooleanRankRefutation.refutation at commit ca864efea1142a9961d2a449f206afb522cb2be9. https://arxiv.org/pdf/2603.10837v1#page=6 https://arxiv.org/pdf/2603.10837v1#page=20 https://arxiv.org/pdf/2603.10837v1#page=23 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L198-L272",
+        "domains": "All natural row and column counts, Boolean entries, and all finite ordered lists of distinct survivor indices represented by embeddings. The source row-set convention allows arbitrary repeated rows in a matrix representative.",
+        "evidence": {
+          "audit_sha256": "49b534a1acd40930dbccf1d8dd667c05fc8b886cc998511303a1ef0816a10645",
+          "owner_pull_request": 1,
+          "proposal_sha256": "aa8d8450f3e9558d20c9354f0f01946f671463018187c558c1550b14ad298f0e"
+        },
+        "nonvacuity": "Each deletion strictly shrinks the finite survivor set, so a terminal reduction exists for each input. Inputs that already have irredundant nonzero columns can use a zero-step reduction. The cited 3-by-4 witness has a one-step reduction and exactly one original non-simple redundancy.",
+        "preparer": "site-publication-ec814023a7d50510d6cbdc056384f164484f028a",
+        "reviewer": "site-review-v_Lm5AWlVdlxY--SgDhBsDiohmz3z8pvN3HBf-UQYu0",
+        "source_sha256": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857",
+        "target_digest": "ecfa453ff34ca5b23042c22f606bd8af18abe295b62efe7532389f0b15feab87"
+      },
+      "source": {
+        "authors": [
+          "Juliann Geraci",
+          "Alexander B. Kunin",
+          "Alexandra Seceleanu"
+        ],
+        "locator": "arXiv:2603.10837v1, Section 7.3, page 23, Conjecture 7.3",
+        "path": "README.md",
+        "prior_credit": "Juliann Geraci, Alexander B. Kunin and Alexandra Seceleanu posed Conjecture 7.3. The pinned Trureturing result refutes the original equality with a 3-by-4 matrix. Its fourth column is the only redundant column and is non-simply redundant. The original and reduced matrices both have Boolean rank three. The witness entries are obtained by selecting rows 5, 7, 6 and 2 of V′ in Example 5.3 and transposing.",
+        "revision": "ec814023a7d50510d6cbdc056384f164484f028a",
+        "sha256": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857"
+      },
+      "state": "ready",
+      "target_digest": "ecfa453ff34ca5b23042c22f606bd8af18abe295b62efe7532389f0b15feab87"
     }
   }
 }

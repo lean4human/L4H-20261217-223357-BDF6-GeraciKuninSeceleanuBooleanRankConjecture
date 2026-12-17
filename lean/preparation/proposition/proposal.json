@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $C$ be any finite binary matrix.",
+      "id": "all-finite-binary-matrices",
+      "lean_fragment": "abbrev GeraciBinaryMatrix (m n : ℕ) := Matrix (Fin m) (Fin n) Bool",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Boolean rank of an $m\\times n$ binary matrix is the least inner dimension $r$ of an exact factorization $C=VH$, with $(VH)_{ij}=\\bigvee_{a=1}^{r}(V_{ia}\\land H_{aj})$. The empty OR is $0$.",
+      "id": "exact-boolean-rank",
+      "lean_fragment": "/-- Entrywise OR of the ANDs over the inner index, including the empty OR. -/\ndef geraciBoolMul (V : GeraciBinaryMatrix m r) (H : GeraciBinaryMatrix r n) : GeraciBinaryMatrix m n :=\n  fun i j => decide (∃ a, V i a = true ∧ H a j = true)\n\nprivate theorem geraciBoolMul_apply_eq_true (V : GeraciBinaryMatrix m r) (H : GeraciBinaryMatrix r n)\n    (i : Fin m) (j : Fin n) :\n    geraciBoolMul V H i j = true ↔ ∃ a, V i a = true ∧ H a j = true :=\n  by simp [geraciBoolMul]\n\ndef GeraciHasFactorization (C : GeraciBinaryMatrix m n) (r : ℕ) : Prop :=\n  ∃ V : GeraciBinaryMatrix m r, ∃ H : GeraciBinaryMatrix r n, geraciBoolMul V H = C\n\ndef geraciProject (C : GeraciBinaryMatrix m n) (f : Fin p → Fin n) : GeraciBinaryMatrix m p :=\n  fun i j => C i (f j)\n\nprivate theorem geraciFactorizationIdentity (C : GeraciBinaryMatrix m n) : GeraciHasFactorization C m := by\n  let identity : GeraciBinaryMatrix m m := fun i a => decide (i = a)\n  refine ⟨identity, C, ?_⟩\n  ext i j\n  apply Bool.eq_iff_iff.mpr\n  exact (geraciBoolMul_apply_eq_true identity C i j).trans (by simp [identity])\n\n/-- The least inner dimension of an exact Boolean factorization (§6). -/\nnoncomputable def geraciBooleanRank (C : GeraciBinaryMatrix m n) : ℕ := by\n  classical\n  exact Nat.find ⟨m, geraciFactorizationIdentity C⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A column index $j$ is redundant if its column is the entrywise conjunction of a subset of the other indexed columns. The empty conjunction is the all-ones column.",
+      "id": "indexed-column-redundancy",
+      "lean_fragment": "/-- Definition 2.3 and Lemma 2.5, with the empty product equal to one. -/\ndef GeraciRedundantTo (C : GeraciBinaryMatrix m n) (j : Fin n) (J : Finset (Fin n)) : Prop :=\n  j ∉ J ∧ ∀ i, C i j = true ↔ ∀ k ∈ J, C i k = true\n\nprivate instance (C : GeraciBinaryMatrix m n) (j : Fin n) (J : Finset (Fin n)) :\n    Decidable (GeraciRedundantTo C j J) := by\n  unfold GeraciRedundantTo\n  letI (i : Fin m) : Decidable (∀ k ∈ J, C i k = true) := Finset.decidableDforallFinset\n  letI (i : Fin m) : Decidable (C i j = true ↔ ∀ k ∈ J, C i k = true) :=\n    decidable_of_iff\n      ((C i j = true → ∀ k ∈ J, C i k = true) ∧ ((∀ k ∈ J, C i k = true) → C i j = true))\n      ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩\n  infer_instance\n\ndef GeraciRedundantOn (C : GeraciBinaryMatrix m n) (active : Finset (Fin n)) (j : Fin n) : Prop :=\n  ∃ J ⊆ active, GeraciRedundantTo C j J",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Redundancy is simple if some witness uses zero or one index. Count $k$ and $\\ell$ in the original matrix, before any deletions.",
+      "id": "original-nonsimple-count",
+      "lean_fragment": "def GeraciSimplyRedundant (C : GeraciBinaryMatrix m n) (j : Fin n) : Prop :=\n  ∃ J : Finset (Fin n), J.card ≤ 1 ∧ GeraciRedundantTo C j J\n\nprivate instance (C : GeraciBinaryMatrix m n) (j : Fin n) : Decidable (GeraciSimplyRedundant C j) := by\n  unfold GeraciSimplyRedundant\n  infer_instance\n\ndef geraciRedundantIndices (C : GeraciBinaryMatrix m n) : Finset (Fin n) :=\n  Finset.univ.filter (GeraciRedundantOn C Finset.univ)\n\ndef geraciNonSimpleIndices (C : GeraciBinaryMatrix m n) : Finset (Fin n) :=\n  (geraciRedundantIndices C).filter (fun j => ¬ GeraciSimplyRedundant C j)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "To form $\\rho(C)$, delete all zero columns first. Then delete one currently redundant column at a time, testing redundancy on the surviving indices, until the remaining columns are irredundant.",
+      "id": "terminal-column-reduction",
+      "lean_fragment": "def GeraciTrivial (C : GeraciBinaryMatrix m n) (j : Fin n) : Prop :=\n  ∀ i, C i j = false\n\nprivate instance (C : GeraciBinaryMatrix m n) (j : Fin n) : Decidable (GeraciTrivial C j) := by\n  unfold GeraciTrivial\n  infer_instance\n\ndef geraciNontrivialIndices (C : GeraciBinaryMatrix m n) : Finset (Fin n) :=\n  Finset.univ.filter (fun j => ¬ GeraciTrivial C j)\n\ndef GeraciReducedOn (C : GeraciBinaryMatrix m n) (active : Finset (Fin n)) : Prop :=\n  ∀ j ∈ active, ¬ GeraciTrivial C j ∧ ¬ GeraciRedundantOn C active j\n\n/-- One deletion, testing redundancy against the current set of columns. -/\ndef GeraciDeleteRedundant (C : GeraciBinaryMatrix m n) (active next : Finset (Fin n)) : Prop :=\n  ∃ j ∈ active, GeraciRedundantOn C active j ∧ next = active.erase j\n\n/-- Remark 2.6's deletion procedure, followed by an enumeration of its survivors. -/\ndef GeraciIsReduction (C : GeraciBinaryMatrix m n) (f : Fin p ↪ Fin n) : Prop :=\n  Relation.ReflTransGen (GeraciDeleteRedundant C) (geraciNontrivialIndices C) (Finset.univ.map f) ∧\n    GeraciReducedOn C (Finset.univ.map f)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Their projection can be taken in any order. The source gives uniqueness of the reduced code up to permutation of coordinates.",
+      "id": "projection-and-coordinate-order",
+      "lean_fragment": "def geraciProject (C : GeraciBinaryMatrix m n) (f : Fin p → Fin n) : GeraciBinaryMatrix m p :=\n  fun i j => C i (f j)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does $\\operatorname{brank}(C)=\\operatorname{brank}(\\rho(C))+\\ell$ always hold?",
+      "id": "conjectured-rank-equality",
+      "lean_fragment": "/-- The displayed equality with the original-column count and a terminal reduction. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (m n p : ℕ) (C : GeraciBinaryMatrix m n) (f : Fin p ↪ Fin n),\n    GeraciIsReduction C f →\n      geraciBooleanRank C = geraciBooleanRank (geraciProject C f) + (geraciNonSimpleIndices C).card",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-ec814023a7d50510d6cbdc056384f164484f028a",
+  "reading": {
+    "en": {
+      "contribution": "The fourth column is the AND of the first two. It is the only redundant column. Deleting it leaves the Boolean rank at three, even though the conjecture predicts a drop of one.",
+      "credit": "Juliann Geraci, Alexander B. Kunin and Alexandra Seceleanu posed Conjecture 7.3. Trureturing supplied the Lean refutation. The counterexample uses rows 5, 7, 6 and 2 from the matrix V′ in the authors’ Example 5.3 as its columns, in that order.",
+      "motivation": "Some columns can be recovered by taking the row-by-row AND of other columns. The authors asked whether counting the columns that need at least two others to recover gives the exact drop in Boolean rank after reduction.",
+      "statement": "Let $C$ be any finite binary matrix. Suppose that $C$ has $k$ redundant column indices and that $\\ell\\le k$ of them are not simply redundant. Let $\\rho(C)$ be its reduced matrix.\n\nDoes $\\operatorname{brank}(C)=\\operatorname{brank}(\\rho(C))+\\ell$ always hold?",
+      "title": "Geraci–Kunin–Seceleanu’s Boolean rank conjecture"
+    },
+    "zh": {
+      "contribution": "第四列由前两列逐项取“与”得到，也是唯一的冗余列。删除它后，布尔秩仍为三，而猜想预言布尔秩会减少一。",
+      "credit": "Juliann Geraci、Alexander B. Kunin 与 Alexandra Seceleanu 提出了猜想 7.3。Trureturing 给出了 Lean 否证。反例依次取作者例 5.3 中矩阵 V′ 的第 5、7、6、2 行作为各列。",
+      "motivation": "有些列可以通过对其他列逐项取“与”得到。作者问，数出至少需要两列才能恢复的列，能否得出约化后布尔秩减少的确切数值。",
+      "statement": "设 $C$ 为任意有限二元矩阵。假设 $C$ 有 $k$ 个冗余列指标，其中 $\\ell\\le k$ 个为非简单冗余。记约化后的矩阵为 $\\rho(C)$。\n\n是否总有 $\\operatorname{brank}(C)=\\operatorname{brank}(\\rho(C))+\\ell$？",
+      "title": "Geraci、Kunin 与 Seceleanu 的布尔秩猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261217-223357-BDF6-GeraciKuninSeceleanuBooleanRankConjecture",
+  "review_scope": {
+    "boundary_cases": "The shapes with zero rows or columns and the zero-width Boolean product are included. An empty conjunction gives an all-ones column. A singleton can match an identical column at another index. An original zero column can count if a witness reconstructs it. The reduction starts after all zero columns are removed and permits an empty terminal set.",
+    "correspondence": {
+      "conclusion": "For every eligible reduction, the conjectured rank of C is the rank of the projected matrix plus the number of original non-simply redundant column indices. The cited counterexample has both ranks three and a count of one. https://arxiv.org/pdf/2603.10837v1#page=23 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L198-L272",
+      "correspondence": "The natural dimensions and finite index types represent any finite binary matrix up to relabeling. The asserted equality depends on the original nonsimple count, whose defining set is contained in the original redundant set. The zero-column filter, single-step deletion relation and terminal predicate identify the projections in Remark 2.6 and Lemma 2.7. Permuting survivor columns or deleting repeated rows preserves Boolean rank.",
+      "definitions": "A neuron is a column index. Redundancy uses the entrywise AND of a set of other indexed columns. Simple redundancy has an empty or singleton witness. The reduction drops all zero columns, repeatedly drops one currently redundant column, and projects to the terminal survivors. Boolean rank is the least width of an exact Boolean product. https://arxiv.org/pdf/2603.10837v1#page=6 https://arxiv.org/pdf/2603.10837v1#page=20 https://arxiv.org/pdf/2603.10837v1#page=23",
+      "hypotheses": "C ranges over all finite binary matrices. The chosen column embedding must enumerate a terminal reduction. The counts are evaluated on C before any deletion. Theorem 6.5 has its own intersection-completeness hypothesis on the row code. The numbered Conjecture 7.3 assumes no row closure. https://arxiv.org/pdf/2603.10837v1#page=21 https://arxiv.org/pdf/2603.10837v1#page=23",
+      "reviewer": "site-review-v_Lm5AWlVdlxY--SgDhBsDiohmz3z8pvN3HBf-UQYu0",
+      "scope": "BDF6 revision 1 covers Conjecture 7.3. The following extremal question about the largest ℓ and the other questions in §7 are separate source items. Example 5.3 supplies the entries used to make the counterexample. The Trureturing file supplies the refutation. https://arxiv.org/pdf/2603.10837v1#page=23 https://arxiv.org/pdf/2603.10837v1#page=12 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L198-L272",
+      "source_statement": "Juliann Geraci, Alexander B. Kunin and Alexandra Seceleanu, Adjoints of Morphisms of Neural Codes, arXiv:2603.10837v1, 11 March 2026, §7.3, Conjecture 7.3, p. 23. The numbered statement asks for the displayed equality for a binary matrix with k redundant neurons, of which ℓ are non-simple. https://arxiv.org/pdf/2603.10837v1#page=23"
+    },
+    "dependencies": "The target imports Mathlib for finite types, finite sets, matrices, least witnesses and the closure of a relation. The paper supplies the definitions and conjecture. The prior-solution reference is D5.S3.LinearAlgebra.Matrix.GeraciBooleanRankRefutation.refutation at commit ca864efea1142a9961d2a449f206afb522cb2be9. https://arxiv.org/pdf/2603.10837v1#page=6 https://arxiv.org/pdf/2603.10837v1#page=20 https://arxiv.org/pdf/2603.10837v1#page=23 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L198-L272",
+    "domains": "All natural row and column counts, Boolean entries, and all finite ordered lists of distinct survivor indices represented by embeddings. The source row-set convention allows arbitrary repeated rows in a matrix representative.",
+    "nonvacuity": "Each deletion strictly shrinks the finite survivor set, so a terminal reduction exists for each input. Inputs that already have irredundant nonzero columns can use a zero-step reduction. The cited 3-by-4 witness has a one-step reduction and exactly one original non-simple redundancy.",
+    "preparer": "site-publication-ec814023a7d50510d6cbdc056384f164484f028a",
+    "reviewer": "site-review-v_Lm5AWlVdlxY--SgDhBsDiohmz3z8pvN3HBf-UQYu0",
+    "source_sha256": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857",
+    "target_digest": "ecfa453ff34ca5b23042c22f606bd8af18abe295b62efe7532389f0b15feab87"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Juliann Geraci",
+      "Alexander B. Kunin",
+      "Alexandra Seceleanu"
+    ],
+    "locator": "arXiv:2603.10837v1, Section 7.3, page 23, Conjecture 7.3",
+    "path": "README.md",
+    "prior_credit": "Juliann Geraci, Alexander B. Kunin and Alexandra Seceleanu posed Conjecture 7.3. The pinned Trureturing result refutes the original equality with a 3-by-4 matrix. Its fourth column is the only redundant column and is non-simply redundant. The original and reduced matrices both have Boolean rank three. The witness entries are obtained by selecting rows 5, 7, 6 and 2 of V′ in Example 5.3 and transposing.",
+    "revision": "ec814023a7d50510d6cbdc056384f164484f028a",
+    "sha256": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857"
+  },
+  "source_digest": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857",
+  "sources": {
+    "README.md": {
+      "sha256": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Fin.Embedding\nimport Mathlib.Data.Fintype.Powerset\nimport Mathlib.Data.Matrix.Basic\nimport Mathlib.Data.Nat.Find\nimport Mathlib.Logic.Relation\n\nabbrev GeraciBinaryMatrix (m n : ℕ) := Matrix (Fin m) (Fin n) Bool\n\nvariable {m n p r : ℕ}\n\n/-- Entrywise OR of the ANDs over the inner index, including the empty OR. -/\ndef geraciBoolMul (V : GeraciBinaryMatrix m r) (H : GeraciBinaryMatrix r n) : GeraciBinaryMatrix m n :=\n  fun i j => decide (∃ a, V i a = true ∧ H a j = true)\n\nprivate theorem geraciBoolMul_apply_eq_true (V : GeraciBinaryMatrix m r) (H : GeraciBinaryMatrix r n)\n    (i : Fin m) (j : Fin n) :\n    geraciBoolMul V H i j = true ↔ ∃ a, V i a = true ∧ H a j = true :=\n  by simp [geraciBoolMul]\n\ndef GeraciHasFactorization (C : GeraciBinaryMatrix m n) (r : ℕ) : Prop :=\n  ∃ V : GeraciBinaryMatrix m r, ∃ H : GeraciBinaryMatrix r n, geraciBoolMul V H = C\n\ndef geraciProject (C : GeraciBinaryMatrix m n) (f : Fin p → Fin n) : GeraciBinaryMatrix m p :=\n  fun i j => C i (f j)\n\nprivate theorem geraciFactorizationIdentity (C : GeraciBinaryMatrix m n) : GeraciHasFactorization C m := by\n  let identity : GeraciBinaryMatrix m m := fun i a => decide (i = a)\n  refine ⟨identity, C, ?_⟩\n  ext i j\n  apply Bool.eq_iff_iff.mpr\n  exact (geraciBoolMul_apply_eq_true identity C i j).trans (by simp [identity])\n\n/-- The least inner dimension of an exact Boolean factorization (§6). -/\nnoncomputable def geraciBooleanRank (C : GeraciBinaryMatrix m n) : ℕ := by\n  classical\n  exact Nat.find ⟨m, geraciFactorizationIdentity C⟩\n\n/-- Definition 2.3 and Lemma 2.5, with the empty product equal to one. -/\ndef GeraciRedundantTo (C : GeraciBinaryMatrix m n) (j : Fin n) (J : Finset (Fin n)) : Prop :=\n  j ∉ J ∧ ∀ i, C i j = true ↔ ∀ k ∈ J, C i k = true\n\nprivate instance (C : GeraciBinaryMatrix m n) (j : Fin n) (J : Finset (Fin n)) :\n    Decidable (GeraciRedundantTo C j J) := by\n  unfold GeraciRedundantTo\n  letI (i : Fin m) : Decidable (∀ k ∈ J, C i k = true) := Finset.decidableDforallFinset\n  letI (i : Fin m) : Decidable (C i j = true ↔ ∀ k ∈ J, C i k = true) :=\n    decidable_of_iff\n      ((C i j = true → ∀ k ∈ J, C i k = true) ∧ ((∀ k ∈ J, C i k = true) → C i j = true))\n      ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩\n  infer_instance\n\ndef GeraciRedundantOn (C : GeraciBinaryMatrix m n) (active : Finset (Fin n)) (j : Fin n) : Prop :=\n  ∃ J ⊆ active, GeraciRedundantTo C j J\n\nprivate instance (C : GeraciBinaryMatrix m n) (active : Finset (Fin n)) (j : Fin n) :\n    Decidable (GeraciRedundantOn C active j) := by\n  unfold GeraciRedundantOn\n  infer_instance\n\ndef GeraciSimplyRedundant (C : GeraciBinaryMatrix m n) (j : Fin n) : Prop :=\n  ∃ J : Finset (Fin n), J.card ≤ 1 ∧ GeraciRedundantTo C j J\n\nprivate instance (C : GeraciBinaryMatrix m n) (j : Fin n) : Decidable (GeraciSimplyRedundant C j) := by\n  unfold GeraciSimplyRedundant\n  infer_instance\n\ndef geraciRedundantIndices (C : GeraciBinaryMatrix m n) : Finset (Fin n) :=\n  Finset.univ.filter (GeraciRedundantOn C Finset.univ)\n\ndef geraciNonSimpleIndices (C : GeraciBinaryMatrix m n) : Finset (Fin n) :=\n  (geraciRedundantIndices C).filter (fun j => ¬ GeraciSimplyRedundant C j)\n\ndef GeraciTrivial (C : GeraciBinaryMatrix m n) (j : Fin n) : Prop :=\n  ∀ i, C i j = false\n\nprivate instance (C : GeraciBinaryMatrix m n) (j : Fin n) : Decidable (GeraciTrivial C j) := by\n  unfold GeraciTrivial\n  infer_instance\n\ndef geraciNontrivialIndices (C : GeraciBinaryMatrix m n) : Finset (Fin n) :=\n  Finset.univ.filter (fun j => ¬ GeraciTrivial C j)\n\ndef GeraciReducedOn (C : GeraciBinaryMatrix m n) (active : Finset (Fin n)) : Prop :=\n  ∀ j ∈ active, ¬ GeraciTrivial C j ∧ ¬ GeraciRedundantOn C active j\n\n/-- One deletion, testing redundancy against the current set of columns. -/\ndef GeraciDeleteRedundant (C : GeraciBinaryMatrix m n) (active next : Finset (Fin n)) : Prop :=\n  ∃ j ∈ active, GeraciRedundantOn C active j ∧ next = active.erase j\n\n/-- Remark 2.6's deletion procedure, followed by an enumeration of its survivors. -/\ndef GeraciIsReduction (C : GeraciBinaryMatrix m n) (f : Fin p ↪ Fin n) : Prop :=\n  Relation.ReflTransGen (GeraciDeleteRedundant C) (geraciNontrivialIndices C) (Finset.univ.map f) ∧\n    GeraciReducedOn C (Finset.univ.map f)\n\n/-- The displayed equality with the original-column count and a terminal reduction. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (m n p : ℕ) (C : GeraciBinaryMatrix m n) (f : Fin p ↪ Fin n),\n    GeraciIsReduction C f →\n      geraciBooleanRank C = geraciBooleanRank (geraciProject C f) + (geraciNonSimpleIndices C).card\n",
+    "state": "preparing",
+    "target_digest": "ecfa453ff34ca5b23042c22f606bd8af18abe295b62efe7532389f0b15feab87"
+  },
+  "target_id": "proposition"
+}
