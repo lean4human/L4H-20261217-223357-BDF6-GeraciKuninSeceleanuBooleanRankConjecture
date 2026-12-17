@@ -9,5 +9,35 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261217-223357-BDF6-GeraciKuninSeceleanuBooleanRankConjecture",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "ecfa453ff34ca5b23042c22f606bd8af18abe295b62efe7532389f0b15feab87",
+      "source": {
+        "revision": "ec814023a7d50510d6cbdc056384f164484f028a",
+        "path": "README.md",
+        "sha256": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857",
+        "authors": [
+          "Juliann Geraci",
+          "Alexander B. Kunin",
+          "Alexandra Seceleanu"
+        ],
+        "locator": "arXiv:2603.10837v1, Section 7.3, page 23, Conjecture 7.3",
+        "prior_credit": "Juliann Geraci, Alexander B. Kunin and Alexandra Seceleanu posed Conjecture 7.3. The pinned Trureturing result refutes the original equality with a 3-by-4 matrix. Its fourth column is the only redundant column and is non-simply redundant. The original and reduced matrices both have Boolean rank three. The witness entries are obtained by selecting rows 5, 7, 6 and 2 of V′ in Example 5.3 and transposing."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let $C$ be any finite binary matrix. Suppose that $C$ has $k$ redundant column indices and that $\\ell\\le k$ of them are not simply redundant. Let $\\rho(C)$ be its reduced matrix.\n\nDoes $\\operatorname{brank}(C)=\\operatorname{brank}(\\rho(C))+\\ell$ always hold?",
+          "title": "Geraci–Kunin–Seceleanu’s Boolean rank conjecture",
+          "value": "The conjecture asks whether the number of non-simple redundancies determines the exact change in Boolean rank under reduction. The pinned refutation shows that this count can be positive even when the rank stays the same."
+        },
+        "zh": {
+          "statement": "设 $C$ 为任意有限二元矩阵。假设 $C$ 有 $k$ 个冗余列指标，其中 $\\ell\\le k$ 个为非简单冗余。记约化后的矩阵为 $\\rho(C)$。\n\n是否总有 $\\operatorname{brank}(C)=\\operatorname{brank}(\\rho(C))+\\ell$？",
+          "title": "Geraci、Kunin 与 Seceleanu 的布尔秩猜想",
+          "value": "该猜想询问非简单冗余列的数目能否给出约化前后布尔秩的确切差值。所引形式化反例表明，即使有非简单冗余列，布尔秩也可以保持不变。"
+        }
+      }
+    }
+  }
 }
