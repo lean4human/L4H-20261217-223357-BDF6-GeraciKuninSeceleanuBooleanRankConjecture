@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Duplicate rows, duplicate columns and zero dimensions are permitted. Finite row relabeling or removal of repeat copies of rows preserves whether each redundancy witness works.",
+      "clause": "all-finite-binary-matrices",
+      "conclusion": "The formal domain includes every finite binary matrix. Pairwise closure of the rows under intersection is an explicit premise of the separate Theorem 6.5.",
+      "definitions": "A binary matrix is a function of a row index and column index with Boolean values. In the paper each column index is a neuron and each row represents a codeword.",
+      "dependencies": "Mathlib supplies Matrix, Fin and Bool. The paper distinguishes matrix rows from the set of codewords in §2, pp. 3–4.",
+      "hypotheses": "The paper’s opening words of Conjecture 7.3 require a binary matrix. Its general convention allows a matrix to represent a code with fewer codewords than rows. The only Lean premise on the selected embedding is that it represents a terminal reduction.",
+      "nonvacuity": "The proof’s three-row matrix is included. The rowwise AND of its first two rows is (1, 0, 0, 0), which is absent from its row code.",
+      "quantifiers": "The target universally quantifies the row count, original column count, survivor count, matrix and survivor embedding.",
+      "scope_and_credit": "Both localizations say any finite binary matrix. Manuscript line 5 and target lines 7 and 96–99 cover the domain. Theorem 6.5 appears on p. 21 and Conjecture 7.3 on p. 23. https://arxiv.org/pdf/2603.10837v1#page=21 https://arxiv.org/pdf/2603.10837v1#page=23",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Width zero gives the all-zero matrix. For an empty shape equality is vacuous at each entry and width zero is available.",
+      "clause": "exact-boolean-rank",
+      "conclusion": "The frozen rank computes the source minimum. Selecting or permuting columns of the right factor gives the corresponding product with the same width.",
+      "definitions": "An entry is true exactly when some inner index gives true entries in both factors. Boolean rank is the minimum such width. The left identity gives a candidate of width equal to the number of rows.",
+      "dependencies": "The witness of existence allows Mathlib’s Nat.find to select the least width. Lemma 6.2 uses the same projection property for reduction.",
+      "hypotheses": "§6 requires an exact Boolean product, with OR and AND as the operations described in §1. The target imposes no morphism requirement on the factors.",
+      "nonvacuity": "Left multiplication by the Boolean identity reproduces every input matrix.",
+      "quantifiers": "For each natural width, factorization asks for a left and a right factor of the indicated sizes. Their product must agree at every row and column.",
+      "scope_and_credit": "Manuscript line 15 and target lines 11–36 match the Boolean product and rank definitions in both languages. Example 6.1 illustrates a rank drop and Lemma 6.2 gives the general monotonicity bound. https://arxiv.org/pdf/2603.10837v1#page=20",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty witness gives the all-ones column, and another index with the same column gives a singleton witness. Equal columns retain distinct indices.",
+      "clause": "indexed-column-redundancy",
+      "conclusion": "The Lean predicate is precisely the source’s indexed reconstruction test, relative to whichever columns are available at that stage.",
+      "definitions": "The witness excludes the tested index. A row has a one in the tested column exactly when every witness column has a one in that row. This is equality of trunks in the source’s code vocabulary.",
+      "dependencies": "A trunk is the set of rows containing the stated coordinates, and the trunk of the empty set is the whole code. The Boolean statement continues to hold when rows are repeated.",
+      "hypotheses": "Definition 2.3 allows any subset of the other neuron indices. Lemma 2.5 identifies its trunk equality with entrywise product.",
+      "nonvacuity": "In the pinned witness, the first two original columns reconstruct the fourth by entrywise conjunction.",
+      "quantifiers": "For a chosen column index and set of witness indices, the predicate tests equivalence at every row. The witness is chosen from the active set.",
+      "scope_and_credit": "Manuscript line 17 and target lines 38–53 correspond to Definition 2.3 and Lemma 2.5. Both languages use other column indices and the empty conjunction. https://arxiv.org/pdf/2603.10837v1#page=6",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Duplicates are simple even when they also have a larger witness. A zero column can be non-simple, for example if it is the unique zero column and is the intersection of two disjoint nonempty supports. A zero column with no witness is merely trivial.",
+      "clause": "original-nonsimple-count",
+      "conclusion": "The cardinality added in the target is ℓ, evaluated in the input matrix before the zero-column filter or any subsequent deletion.",
+      "definitions": "k is the number of original redundant indices. ℓ is the number of those indices without an empty or singleton witness. The subset relation supplies ℓ ≤ k.",
+      "dependencies": "The two filters apply the same reconstruction predicate to the original matrix. Upstream lines 214–221 compute the witness sets and counts, with zero-based index 3 denoting the fourth column.",
+      "hypotheses": "The numbered conjecture counts neurons of C, and §7.3 defines simple redundancy by the existence of an empty or singleton witness.",
+      "nonvacuity": "The fourth column of the cited witness is proper and has no duplicate, so the first-two-column witness gives k = ℓ = 1.",
+      "quantifiers": "The filters range over the full original index set. The second keeps a redundant index exactly when there exists no witness of size at most one.",
+      "scope_and_credit": "Manuscript line 17 and target lines 60–71 encode the tests stated in both languages. The numbered equality on p. 23 specifies the non-simple count. https://arxiv.org/pdf/2603.10837v1#page=23 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L214-L221",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero-step path is permitted when the initial survivors are already reduced. An empty survivor set is permitted. Equal columns can offer more than one choice for the next deletion.",
+      "clause": "terminal-column-reduction",
+      "conclusion": "The embedding’s image is exactly a terminal survivor set under the source procedure.",
+      "definitions": "The start filters out the all-zero columns. A step erases one active column that has a witness among the current survivors. The terminal predicate checks that each remaining column is nonzero and has no current witness.",
+      "dependencies": "Mathlib supplies the reflexive transitive closure and the image of the embedding. Upstream lines 223–245 certify the witness’s reduction.",
+      "hypotheses": "Remark 2.6 specifies the order of trivial and redundant deletions, and Definition 2.3 specifies when the surviving code is reduced.",
+      "nonvacuity": "Each step strictly decreases the number of active indices. The cited witness has no zero column, and deleting column four is the sole possible first step and leaves an irredundant set.",
+      "quantifiers": "For each input and embedding, the reduction relation requires a finite path of deletions from the nonzero index set to the embedding’s image and a terminal check on that image.",
+      "scope_and_credit": "Manuscript line 19 and target lines 73–93 encode the reduction in Remark 2.6. Each localization states zero-column removal first and tests redundancy on the survivors. https://arxiv.org/pdf/2603.10837v1#page=6 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L223-L245",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The unique empty enumeration gives a matrix with no columns. Permuting the survivors changes their order while preserving factorization widths by permuting the right factor.",
+      "clause": "projection-and-coordinate-order",
+      "conclusion": "Any order of the survivors gives the same rank term. The source uniqueness is for the reduced code up to coordinate permutation, and matrices representing that code also agree in rank after allowing row permutations and repeated rows.",
+      "definitions": "The projection keeps all rows and reads the original column at each index named by the embedding. The image condition in the reduction tests the underlying survivor set.",
+      "dependencies": "Remark 2.6 supplies reduced-code uniqueness. Lemma 2.7 gives the projection, and its use in Lemma 6.2 gives a right-factor restriction.",
+      "hypotheses": "Lemmas 2.4–2.5 and Remark 2.6 specify which columns can be removed. Lemma 2.7 represents the resulting code by a column projection.",
+      "nonvacuity": "The cited witness has terminal columns one, two and three. The pinned proof certifies the projection in their original order.",
+      "quantifiers": "Every embedding that enumerates a terminal survivor set is covered by the target. The projection is defined for every row and each position of that enumeration.",
+      "scope_and_credit": "Manuscript line 19 and target lines 23–24, 91–93 and 96–99 record the projection and permitted enumerations. Both languages retain the source uniqueness up to coordinate permutation. https://arxiv.org/pdf/2603.10837v1#page=6 https://arxiv.org/pdf/2603.10837v1#page=20",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When the input is already reduced and the count is zero, the equality reduces to invariance under column reordering. Empty shapes have rank and original non-simple count zero.",
+      "clause": "conjectured-rank-equality",
+      "conclusion": "The target states the exact equality asked in Conjecture 7.3. The cited refutation gives both ranks equal to three and ℓ equal to one.",
+      "definitions": "The left side is the Boolean rank of the original matrix. The right side adds its original nonsimple count to the Boolean rank of the terminal projection.",
+      "dependencies": "The reduced matrix has three pairwise incomparable column supports. Two left-factor columns can give at most two pairwise incomparable unions. The lower bound transfers to the original via projection and the three-row identity gives the upper bound.",
+      "hypotheses": "The original count and the terminal reduction are fixed by the earlier definitions. The displayed claim allows every finite binary matrix.",
+      "nonvacuity": "The pinned witness supplies a valid input and terminal reduction for which the claimed equality would give 3 = 4.",
+      "quantifiers": "The equality is universal over matrix shapes, matrices and embeddings satisfying the terminal-reduction predicate.",
+      "scope_and_credit": "Manuscript line 7 and target lines 95–99 express the numbered conjecture in both languages. The authors posed the equality. The pinned Trureturing theorem refutes it. https://arxiv.org/pdf/2603.10837v1#page=23 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L198-L272",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "aa8d8450f3e9558d20c9354f0f01946f671463018187c558c1550b14ad298f0e",
+  "repository": "lean4human/L4H-20261217-223357-BDF6-GeraciKuninSeceleanuBooleanRankConjecture",
+  "reviewer_operation": "site-review-v_Lm5AWlVdlxY--SgDhBsDiohmz3z8pvN3HBf-UQYu0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Conjecture 7.3 is on p. 23 of arXiv:2603.10837v1. Definition 2.3, Lemmas 2.4–2.5, Remark 2.6 and Lemma 2.7 are on p. 6. §6, Example 6.1 and Lemma 6.2 are on p. 20. Theorem 6.5 on p. 21 explicitly assumes that the code is intersection-complete. Conjecture 7.3 quantifies over binary matrices, and its word “neurons” refers to column indices. The intersection of column supports used to test redundancy is a different operation from closure of the code under intersection of rows. The conjecture’s displayed equality explicitly uses the original non-simple count. The preceding discussion calls Example 6.1 “Theorem 6.1” and mentions a bound in terms of simply redundant neurons. The publication reference gives the correct locator as Example 6.1. The numbered equality settles which count is added. The subsequent extremal question about ℓ is a separate question. https://arxiv.org/pdf/2603.10837v1#page=6 https://arxiv.org/pdf/2603.10837v1#page=20 https://arxiv.org/pdf/2603.10837v1#page=21 https://arxiv.org/pdf/2603.10837v1#page=23\n\nThe target covers every finite shape and every embedding that enumerates a terminal reduction. Testing witnesses on a row set agrees with testing them on the indexed rows. Selecting one copy of each row in the left factor, or repeating the corresponding row of that factor, preserves the attainable widths in either direction. A coordinate permutation likewise permutes the columns of the right factor. Together with the source’s uniqueness of the reduced code up to coordinate permutation, this gives the same rank term for every terminal survivor enumeration.\n\nThe frozen manuscript and target match their pinned GitHub files byte for byte, the source PDF reproduces Original.txt with pdftotext -layout, and the target SHA-256 matches the review context. The embedded Lean in the admin content and publication request matches the target bytes. The English title, statement, source and assumptions match the frozen manuscript and admin preview exactly. The Simplified Chinese fields match the publication request and preserve the universal domain, exact product, indexed witnesses and original counts, deletion order and equality. Both languages carry the same five reference locators, with translated wording. All 32 supplied KaTeX renders have matching TeX annotations in publication order and contain the rendered math and accessible markup. Each proposal excerpt and each Lean fragment was checked as a contiguous byte substring of the corresponding frozen file.\n\nThe supplied upstream file matches the cited commit byte for byte. On p. 12, Example 5.3 gives V′ rows 5, 7, 6 and 2 as (1, 1, 0), (1, 0, 1), (0, 1, 1) and (1, 0, 0). Transposing gives the witness at upstream lines 198–201. Lines 203–245 give its projection, counts and terminal deletion, and lines 247–260 establish both ranks. Lines 262–272 state conjecture73 and prove its negation. Independent enumeration of subsets of original indices and Boolean factor supports confirms the one deletion, k = ℓ = 1 and both ranks three. The counterexample’s row code lacks the intersection of rows one and two, as permitted by the conjecture’s domain. Both localizations give the source of the entries and the prior-solution locator consistently. https://arxiv.org/pdf/2603.10837v1#page=12 https://github.com/the-omega-institute/trureturing/blob/ca864efea1142a9961d2a449f206afb522cb2be9/D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.lean#L198-L272\n\nAn independent local check compiled the frozen target and pinned upstream source with Lean 4.35.0 and Mathlib at 56a005855ea17e0b0958f73ec801ae140b0a1679. Reflexivity proved equality of the two propositions, and the upstream theorem directly checked as a proof of the frozen target’s negation. The axiom reports listed propext, Classical.choice and Quot.sound.",
+  "source_digest": "b7f49c4ae3d5355c323af12b0689c3c49bc2e75e053b931551a96b0201226857",
+  "target_id": "proposition"
+}
